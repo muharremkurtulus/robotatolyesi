@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboBlok Atölyesi 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ÜST BAR -->
+<header id="topbar">
+  <div class="brand" id="brandHome">
+    <div class="brand-logo"><span></span><span></span><span></span><span></span></div>
+    <div>
+      <div class="brand-name">RoboBlok Atölyesi <b>3D</b></div>
+      <div class="brand-sub">Kur · Kodla · Keşfet</div>
+    </div>
+  </div>
+  <nav id="stepper" class="hidden">
+    <button data-step="learn"><i>1</i> Öğren</button>
+    <span class="sep"></span>
+    <button data-step="build"><i>2</i> İnşa Et</button>
+    <span class="sep"></span>
+    <button data-step="code"><i>3</i> Kodla &amp; Görevler</button>
+  </nav>
+  <div class="top-right">
+    <div class="star-total" title="Toplam yıldız">⭐ <span id="starTotal">0</span></div>
+    <button class="icon-btn" id="btnSound" title="Ses aç/kapat">🔊</button>
+  </div>
+</header>
+
+<!-- ANA SAYFA -->
+<section id="screen-home" class="screen active">
+  <div class="home-hero">
+    <div>
+      <h1>Robotunu <span class="hl">kur</span>, <span class="hl2">kodla</span>, görevleri tamamla!</h1>
+      <p>Parçaları kutudan bul, adım adım robotunu inşa et. Sonra blokları sürükleyip robotunu kodla. Motor, mesafe, renk ve eğim sensörlerini öğren!</p>
+      <div class="legend">
+        <span><b class="dot c-motor"></b>Motor</span>
+        <span><b class="dot c-sensor"></b>Sensörler</span>
+        <span><b class="dot c-flow"></b>Akış</span>
+        <span><b class="dot c-fx"></b>Işık &amp; Ses</span>
+      </div>
+    </div>
+    <div class="hero-hub">
+      <div class="hub-ill"><div class="hub-btn"></div><div class="hub-ring"></div></div>
+    </div>
+  </div>
+  <div id="robotGrid" class="robot-grid"></div>
+  <div class="home-foot">
+    <label class="teacher"><input type="checkbox" id="unlockAll"> Öğretmen modu (tüm robotları aç)</label>
+    <button class="link-btn" id="resetProgress">İlerlemeyi sıfırla</button>
+  </div>
+</section>
+
+<!-- ROBOT EKRANI -->
+<section id="screen-robot" class="screen">
+  <!-- Öğren -->
+  <div id="view-learn" class="view">
+    <div class="learn-wrap">
+      <div class="learn-card">
+        <div class="learn-media"><img id="learnImg" alt=""></div>
+        <div class="learn-body">
+          <div class="learn-tag" id="learnTag"></div>
+          <h2 id="learnTitle"></h2>
+          <p id="learnText"></p>
+          <ul id="learnList"></ul>
+          <div class="learn-nav">
+            <div class="dots" id="learnDots"></div>
+            <button class="btn ghost" id="learnPrev">◀ Geri</button>
+            <button class="btn primary" id="learnNext">İleri ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D görünüm (inşa ve kodla ortak) -->
+  <div id="viewportHolder">
+    <div id="viewport"></div>
+    <div id="vpOverlay"></div>
+  </div>
+
+  <!-- İnşa -->
+  <div id="view-build" class="view">
+    <aside class="build-panel">
+      <div class="step-head">
+        <div class="step-badge"><span id="stepNo">1</span><small>/<span id="stepTotal">10</span></small></div>
+        <div>
+          <div class="muted">Adım</div>
+          <div class="step-title" id="stepTitle">Parçayı bul</div>
+        </div>
+      </div>
+      <div class="progress"><div id="buildProgress"></div></div>
+      <div class="need-card">
+        <div class="need-label">Bu adımda gereken parça</div>
+        <div class="need-img"><img id="needImg" alt=""><span class="need-qty">1x</span></div>
+        <div class="need-name" id="needName"></div>
+        <div class="need-tip" id="needTip"></div>
+      </div>
+      <div class="build-help">👇 Aşağıdaki <b>parça kutusundan</b> doğru parçayı bul ve tıkla. Yeşil hayalet parça nereye takılacağını gösterir.</div>
+      <div class="build-actions">
+        <button class="btn ghost small" id="btnFocus">🎯 Parçaya odaklan</button>
+        <button class="btn ghost small" id="btnBuildAuto" title="Öğretmen: adımı otomatik tamamla">⏭ Adımı atla</button>
+      </div>
+    </aside>
+    <div class="tray-wrap">
+      <div class="tray-head"><b>🧰 Parça Kutusu</b><span class="muted" id="trayCount"></span>
+        <div class="tray-filter" id="trayFilter"></div>
+      </div>
+      <div id="tray" class="tray"></div>
+    </div>
+    <div id="buildDone" class="build-done hidden">
+      <div class="done-card">
+        <div class="done-emoji">🎉</div>
+        <h2>Harika! Robotun hazır!</h2>
+        <p>Şimdi onu kodlayıp görevlere çıkarma zamanı.</p>
+        <button class="btn primary big" id="btnGoCode">Kodlamaya Geç ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Serbest tasarım atölyesi -->
+  <div id="view-workshop" class="view">
+    <aside class="build-panel ws-panel">
+      <div class="ws-title">🛠️ Robot Tasarım Atölyesi</div>
+      <input id="wsName" class="ws-name" maxlength="24" placeholder="Robotunun adı…">
+      <div class="ws-tools">
+        <button class="btn ghost small" id="wsRot" title="Parçayı 90° döndür (R tuşu)">🔄 Döndür</button>
+        <button class="btn ghost small" id="wsDel" title="Silme modu (sağ tık da siler)">🗑️ Sil</button>
+        <button class="btn ghost small" id="wsUndo" title="Geri al (Ctrl/⌘+Z)">↶ Geri al</button>
+      </div>
+      <ul id="wsChecklist" class="ws-check"></ul>
+      <div id="wsType" class="ws-type"></div>
+      <div class="build-help">👆 Aşağıdan parçayı seç, yeşil hayaletin göründüğü yere tıkla. Parça, tıkladığın yüzeyin <b>üstüne, yanına ya da altına</b> takılır. <b>R</b> döndürür, <b>sağ tık</b> siler. Robotun önü <b>ÖN</b> okunun yönüdür.</div>
+      <div class="ws-actions">
+        <select id="wsTemplates"><option value="">📋 Hazır robottan başla…</option></select>
+        <select id="wsSaved"><option value="">📂 Kayıtlı robotlarım…</option></select>
+        <div class="ws-row"><button class="btn ghost small" id="wsSave">💾 Kaydet</button><button class="btn ghost small" id="wsNew">🆕 Yeni</button></div>
+        <button class="btn primary big" id="wsTest">▶ Test Et ve Kodla</button>
+      </div>
+    </aside>
+    <div class="tray-wrap">
+      <div class="tray-head"><b>🧰 Parçalar</b><span class="muted" id="wsCount"></span>
+        <div class="ws-colors" id="wsColors"></div>
+        <div class="tray-filter" id="wsCats"></div>
+      </div>
+      <div id="wsTray" class="tray"></div>
+    </div>
+  </div>
+
+  <!-- Kodla -->
+  <div id="view-code" class="view">
+    <aside class="mission-panel">
+      <div class="mission-tabs" id="missionTabs"></div>
+      <div class="mission-card">
+        <h3 id="missionTitle"></h3>
+        <p id="missionDesc"></p>
+        <div class="mission-meta" id="missionMeta"></div>
+        <div class="mission-btns">
+          <button class="btn ghost small" id="btnHint">💡 İpucu</button>
+          <button class="btn ghost small" id="btnSolution">🧩 Örnek çözüm</button>
+        </div>
+        <div class="hint hidden" id="hintBox"></div>
+      </div>
+      <div class="hud">
+        <div class="hud-title">📊 Robot Paneli</div>
+        <div class="hud-grid" id="hud"></div>
+      </div>
+      <div class="tilt-pad hidden" id="tiltPad">
+        <div class="hud-title">📐 Eğim sensörünü eğ <small>(ok tuşları da olur)</small></div>
+        <div class="pad">
+          <button data-t="ileri" class="pu">▲</button>
+          <button data-t="sol" class="pl">◀</button>
+          <button data-t="yok" class="pc">●</button>
+          <button data-t="sag" class="pr">▶</button>
+          <button data-t="geri" class="pd">▼</button>
+        </div>
+      </div>
+    </aside>
+    <div class="cam-btns">
+      <button class="chip" id="camFollow">🎥 Takip et</button>
+      <button class="chip" id="camReset">🔄 Kamera</button>
+      <button class="chip" id="beamToggle">📡 Işınlar</button>
+    </div>
+    <div class="editor">
+      <div class="editor-bar">
+        <button class="run-btn" id="btnRun"><span>▶</span> Çalıştır</button>
+        <button class="stop-btn" id="btnStop"><span>■</span> Durdur</button>
+        <button class="btn ghost small" id="btnResetArena">↺ Robotu başa al</button>
+        <div class="spacer"></div>
+        <div class="mode-toggle" title="Kolay mod küçükler için daha basit bloklar gösterir">
+          <button id="modeEasy">🧸 Kolay</button><button id="modePro">🚀 Uzman</button>
+        </div>
+        <span class="muted small-txt" id="blockCount"></span>
+        <button class="btn ghost small" id="btnClear">🗑 Temizle</button>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div id="program" class="program"></div>
+      </div>
+      <div class="palette-wrap">
+        <div class="palette-cats" id="paletteCats"></div>
+        <div id="palette" class="palette"></div>
+        <div class="trash" id="trash">🗑️<small>Silmek için buraya sürükle</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="blkGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>
+<div id="popover" class="popover hidden"></div>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="confetti"></div>
+<div id="loading"><div class="loader"><div class="brick-spin"></div><p>Parçalar hazırlanıyor…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/robots.js"></script>
+<script src="js/view.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/workshop.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/interp.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
